@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> IB-DHS </title>
+  <link rel="icon" href="img/logo.png">
+  <meta name="description" content="Hide messages in images and extract them using LSB steganography" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+  
+</head>
+<body>
+
+<!--Header-->
+<header class="site-header">
+  <h1>Image-Based Data Hiding System</h1>
+  <p>A Message Encoder and Decoder</p>
+</header>
+
+<!--Tab bar-->
+<nav class="tab-bar" role="tablist">
+  <button class="tab-btn active" id="tab-btn-encode" role="tab"
+          aria-controls="tab-panel-encode" aria-selected="true"
+          onclick="switchTab('encode')">Encode</button>
+  <button class="tab-btn" id="tab-btn-decode" role="tab"
+          aria-controls="tab-panel-decode" aria-selected="false"
+          onclick="switchTab('decode')">Decode</button>
+</nav>
+
+<!--Main content -->
+<main class="main">
+
+  <!--TAB 1 : ENCODE-->
+  <section class="tab-panel active" id="tab-panel-encode" role="tabpanel">
+    <h2>Hide a Message in an Image</h2>
+    <p class="description">
+      Upload a <strong>PNG cover image</strong>, type your message, and download
+      the resulting stego image with the message hidden inside.
+    </p>
+
+    <div class="two-col">
+      <!--Left: image upload-->
+      <div class="card">
+        <label for="encode-file-input">Upload cover image (PNG)</label>
+        <div class="drop-zone" id="encode-drop-zone"
+             ondragover="dzDragOver(event,'encode-drop-zone')"
+             ondragleave="dzDragLeave('encode-drop-zone')"
+             ondrop="dzDrop(event,'encode-file-input')">
+          <input type="file" id="encode-file-input" accept=".png,image/png"
+                 onchange="onEncodeFileSelected(this)" />
+          <div class="dz-icon">🖼️</div>
+          <div class="dz-label">
+            <strong>Click or drag &amp; drop</strong><br/>PNG files only
+          </div>
+        </div>
+
+        <div class="img-preview hidden" id="encode-preview">
+          <img id="encode-preview-img" src="" alt="Cover image preview" />
+          <div class="img-caption">Cover image</div>
+        </div>
+      </div>
+
+      <!-- Right: message text area -->
+      <div class="card">
+        <label for="encode-message">Secret message to hide</label>
+        <textarea id="encode-message"
+                  placeholder="Type your message here…"
+                  spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <!-- Encode button -->
+    <button class="btn-primary" id="encode-btn" onclick="runEncode()">
+      🔒 Encode Message
+    </button>
+
+    <!-- Spinner -->
+    <div class="spinner-wrap hidden" id="encode-spinner">
+      <div class="spinner"></div>
+      <span>Embedding message…</span>
+    </div>
+
+    <!-- Alerts -->
+    <div id="encode-alerts"></div>
+
+    <!-- Stats -->
+    <div class="stats-grid hidden" id="encode-stats">
+      <div class="stat-card">
+        <div class="stat-label">Capacity</div>
+        <div class="stat-value" id="encode-stat-capacity">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Bits Used</div>
+        <div class="stat-value" id="encode-stat-used">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Capacity Used</div>
+        <div class="stat-value" id="encode-stat-pct">—</div>
+      </div>
+    </div>
+
+    <!-- Download + stego preview -->
+    <div class="section-gap hidden" id="encode-result">
+      <a class="btn-download" id="encode-download-link" href="#" download="stego_image.png">
+        ⬇️ Download Stego Image
+      </a>
+      <div class="img-preview" style="margin-top:16px">
+        <img id="encode-result-img" src="" alt="Stego image" />
+        <div class="img-caption">Stego image (message hidden inside)</div>
+      </div>
+    </div>
+  </section>
+
+  <!--TAB 2 — DECODE-->
+  <section class="tab-panel" id="tab-panel-decode" role="tabpanel">
+    <h2>Extract a Hidden Message</h2>
+    <p class="description">
+      Upload a <strong>stego PNG image</strong> (one that has a message hidden via
+      this System) and recover the hidden text.
+    </p>
+
+    <div class="card" style="margin-bottom:24px">
+      <label for="decode-file-input">Upload stego image (PNG)</label>
+      <div class="drop-zone" id="decode-drop-zone"
+           ondragover="dzDragOver(event,'decode-drop-zone')"
+           ondragleave="dzDragLeave('decode-drop-zone')"
+           ondrop="dzDrop(event,'decode-file-input')">
+        <input type="file" id="decode-file-input" accept=".png,image/png"
+               onchange="onDecodeFileSelected(this)" />
+        <div class="dz-icon">🖼️</div>
+        <div class="dz-label">
+          <strong>Click or drag &amp; drop</strong><br/>PNG files only
+        </div>
+      </div>
+
+      <div class="img-preview hidden" id="decode-preview">
+        <img id="decode-preview-img" src="" alt="Stego image preview" />
+        <div class="img-caption">Uploaded image</div>
+      </div>
+    </div>
+
+    <!-- Decode button -->
+    <button class="btn-primary" id="decode-btn" onclick="runDecode()">
+       Decode Message
+    </button>
+
+    <!-- Spinner -->
+    <div class="spinner-wrap hidden" id="decode-spinner">
+      <div class="spinner"></div>
+      <span>Extracting hidden message…</span>
+    </div>
+
+    <!-- Alerts -->
+    <div id="decode-alerts"></div>
+
+    <!-- Recovered message -->
+    <div class="recovered-box hidden" id="decode-result">
+      <label for="decode-output" style="margin-top:16px">Recovered message</label>
+      <textarea id="decode-output" readonly
+                style="height:200px; border-color: var(--success); cursor:default;"></textarea>
+    </div>
+  </section>
+
+</main>
+
+
+<script src="script.js"></script>
+</body>
+</html>
